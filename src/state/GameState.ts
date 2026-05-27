@@ -6,11 +6,17 @@ const VALID_STATUSES = new Set(['locked', 'active', 'solved'])
 function isValidState(x: unknown): x is GameStateData {
   if (!x || typeof x !== 'object') return false
   const o = x as Record<string, unknown>
-  if ((o as GameStateData).schemaVersion !== 1) return false
+  if (o['schemaVersion'] !== 1) return false
   if (o.phase !== 'playing' && o.phase !== 'won') return false
   if (typeof o.startTime !== 'number') return false
   if (!o.puzzles || typeof o.puzzles !== 'object') return false
   if (!Array.isArray(o.log)) return false
+  for (const entry of o.log as unknown[]) {
+    if (!entry || typeof entry !== 'object') return false
+    const e = entry as Record<string, unknown>
+    if (!Number.isFinite(e['seq']) || !Number.isFinite(e['ts'])) return false
+    if (typeof e['event'] !== 'string') return false
+  }
   for (const id of PUZZLE_ORDER) {
     const p = (o.puzzles as Record<string, unknown>)[id]
     if (!p || typeof p !== 'object') return false
@@ -109,7 +115,9 @@ export class GameState {
   }
 
   private nextSeq(): number {
-    return (this.data.log.at(-1)?.seq ?? 0) + 1
+    const last = this.data.log[this.data.log.length - 1]
+    const prev = Number.isFinite(last?.seq) ? last!.seq : 0
+    return prev + 1
   }
 
   reset(): void {

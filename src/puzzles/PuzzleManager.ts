@@ -160,10 +160,11 @@ export class PuzzleManager {
       const result = this.combination.verify(code)
       if (result.ok) {
         const elapsed = Date.now() - this.gameState.getStartTime()
-        this.gameState.solvePuzzle('combination', result.normalized)
+        const solve = this.gameState.solvePuzzle('combination', result.normalized)
+        if (!solve.ok) return   // already_solved guard — modal callback can fire twice on fast double-click
         this.modal.showSuccess('MASTER CODE ACCEPTED — DOOR UNLOCKED')
         this.bus.emit('puzzle:solved', { puzzleId: 'combination', code: result.normalized })
-        this.bus.emit('game:won', { elapsedMs: elapsed })
+        if (solve.wonGame) this.bus.emit('game:won', { elapsedMs: elapsed })
       } else {
         this.modal.showError('INVALID MASTER CODE — ACCESS DENIED')
         this.bus.emit('puzzle:failed', { puzzleId: 'combination', attempt: code, reason: result.reason })

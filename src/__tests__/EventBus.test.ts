@@ -44,4 +44,17 @@ describe('EventBus', () => {
     const bus = new EventBus()
     expect(() => bus.emit('game:won', { elapsedMs: 0 })).not.toThrow()
   })
+
+  it('isolates handler errors so subsequent handlers still receive the event', () => {
+    const bus = new EventBus()
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const bad  = vi.fn(() => { throw new Error('boom') })
+    const good = vi.fn()
+    bus.on('hint:show', bad)
+    bus.on('hint:show', good)
+    bus.emit('hint:show', { message: 'x' })
+    expect(bad).toHaveBeenCalledOnce()
+    expect(good).toHaveBeenCalledOnce()
+    errSpy.mockRestore()
+  })
 })
