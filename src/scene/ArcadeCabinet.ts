@@ -32,13 +32,15 @@ export function buildArcadeCabinet(accentColor: number, digit: string, label: st
   bezel.position.set(0, 0.05, 0.285)
   g.add(bezel)
 
-  // Screen with pixel-art game texture
+  // Screen with pixel-art game texture — emissiveMap modulates per-pixel so dark areas stay dark
+  const screenTex = makeScreenTexture(accentHex)
   const screen = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.38, 0.04),
     new THREE.MeshStandardMaterial({
-      map: makeScreenTexture(accentHex),
-      emissive: new THREE.Color(accentColor),
-      emissiveIntensity: 1.5,
+      map: screenTex,
+      emissiveMap: screenTex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.9,
     }),
   )
   screen.position.set(0, 0.05, 0.325)
@@ -47,7 +49,7 @@ export function buildArcadeCabinet(accentColor: number, digit: string, label: st
   // Marquee box (top of cabinet)
   const marquee = new THREE.Mesh(
     new THREE.BoxGeometry(0.85, 0.3, 0.38),
-    new THREE.MeshStandardMaterial({ color: accentColor, emissive: accent, emissiveIntensity: 2.5 }),
+    new THREE.MeshStandardMaterial({ color: accentColor, emissive: accent, emissiveIntensity: 1.0 }),
   )
   marquee.position.set(0, 1.0, -0.06)
   g.add(marquee)
@@ -55,7 +57,7 @@ export function buildArcadeCabinet(accentColor: number, digit: string, label: st
   // Digit plane on marquee front face — polyOffset -4 to sit in front of the marquee box
   const digitPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(0.78, 0.26),
-    facePlaneMat(makeMarqueeTexture(digit, accentHex, label), 1.2, -4),
+    facePlaneMat(makeMarqueeTexture(digit, accentHex, label), 0.8, -4),
   )
   digitPlane.position.set(0, 1.0, 0.22)
   g.add(digitPlane)

@@ -154,9 +154,9 @@ export function buildRoom(scene: THREE.Scene): RoomResult {
   // ── EQ panel — west wall (Puzzle 3: Interaction) ──────────────────────────
   const eqPanel = new THREE.Mesh(
     new THREE.BoxGeometry(0.07, 0.95, 0.85),
-    wallMountedMat(0x1a0800, 0xff6600, 0.8),
+    wallMountedMat(0x1a0800, 0xff6600, 1.2),
   )
-  eqPanel.position.set(-5.93, 0.15, 0)
+  eqPanel.position.set(-5.93, 0.15, 2)
   eqPanel.name = INTERACTABLE_NAMES.interaction
   group.add(eqPanel)
   interactables.set(INTERACTABLE_NAMES.interaction, eqPanel)
@@ -168,7 +168,7 @@ export function buildRoom(scene: THREE.Scene): RoomResult {
     facePlaneMat(makeEQPresetTexture(), 1.2, -4),
   )
   eqFace.rotation.y = Math.PI / 2
-  eqFace.position.set(-5.89, 0.15, 0)
+  eqFace.position.set(-5.89, 0.15, 2)
   group.add(eqFace)
 
   // ── Service exit door — south wall (Puzzle 4: Combination) ────────────────

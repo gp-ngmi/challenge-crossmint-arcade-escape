@@ -48,6 +48,7 @@ bus.on('game:won', ({ elapsedMs }) => {
     gameState.reset()
     hud.hideWinScreen()
     hud.setProgress(0, PUZZLE_ORDER.length)
+    hud.clearCodesLog()
     hud.showStartScreen()
   })
 })

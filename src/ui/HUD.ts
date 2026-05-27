@@ -301,6 +301,11 @@ export class HUD {
     this.codesLog.appendChild(line)
   }
 
+  clearCodesLog(): void {
+    this.codesLog.replaceChildren()
+    this.codesLog.style.display = 'none'
+  }
+
   showWinScreen(elapsedMs: number, onReset: () => void): void {
     const secs = Math.floor(elapsedMs / 1000)
     const mins = Math.floor(secs / 60)

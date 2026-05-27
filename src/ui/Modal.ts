@@ -266,7 +266,7 @@ export class Modal {
     input.type = 'text'
     input.id = 'modal-input'
     input.placeholder = placeholder
-    input.maxLength = expectedLen + 2
+    input.maxLength = expectedLen
     input.autocomplete = 'off'
     input.spellcheck = false
     return input
