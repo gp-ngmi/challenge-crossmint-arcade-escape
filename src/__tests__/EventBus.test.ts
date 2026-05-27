@@ -16,7 +16,7 @@ describe('EventBus', () => {
     const handler = vi.fn()
     bus.on('puzzle:failed', handler)
     bus.off('puzzle:failed', handler)
-    bus.emit('puzzle:failed', { puzzleId: 'logic', attempt: '00' })
+    bus.emit('puzzle:failed', { puzzleId: 'logic', attempt: '00', reason: 'wrong_value' })
     expect(handler).not.toHaveBeenCalled()
   })
 
