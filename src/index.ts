@@ -29,7 +29,17 @@ gameState.reset()
 hud.init()
 hud.showStartScreen()
 
-const player = { yaw: 0, pitch: 0, speed: 3 }
+const PLAYER = {
+  MOVE_SPEED:        3,
+  MOUSE_SENSITIVITY: 0.002,
+  PITCH_CLAMP:       Math.PI / 2.5,
+  INTERACT_DISTANCE: 4,
+  ROOM_HALF:         5.5,
+} as const
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+
+const player = { yaw: 0, pitch: 0 }
 
 const raycaster = new THREE.Raycaster()
 const interactableObjects = [...interactables.values()]
@@ -61,15 +71,13 @@ engine.start((dt) => {
     return
   }
 
-  // Mouse look
   const { x: dx, y: dy } = input.consumeMouseDelta()
-  player.yaw   -= dx * 0.002
-  player.pitch  = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, player.pitch - dy * 0.002))
+  player.yaw   -= dx * PLAYER.MOUSE_SENSITIVITY
+  player.pitch  = clamp(player.pitch - dy * PLAYER.MOUSE_SENSITIVITY, -PLAYER.PITCH_CLAMP, PLAYER.PITCH_CLAMP)
   engine.camera.rotation.y = player.yaw
   engine.camera.rotation.x = player.pitch
 
-  // WASD movement
-  const speed = player.speed * dt
+  const speed = PLAYER.MOVE_SPEED * dt
   const fw    = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw))
   const right = new THREE.Vector3( Math.cos(player.yaw), 0, -Math.sin(player.yaw))
 
@@ -78,18 +86,16 @@ engine.start((dt) => {
   if (input.isPressed('KeyA') || input.isPressed('ArrowLeft'))  engine.camera.position.addScaledVector(right, -speed)
   if (input.isPressed('KeyD') || input.isPressed('ArrowRight')) engine.camera.position.addScaledVector(right,  speed)
 
-  // Boundary clamp
-  engine.camera.position.x = Math.max(-5.5, Math.min(5.5, engine.camera.position.x))
-  engine.camera.position.z = Math.max(-5.5, Math.min(5.5, engine.camera.position.z))
+  engine.camera.position.x = clamp(engine.camera.position.x, -PLAYER.ROOM_HALF, PLAYER.ROOM_HALF)
+  engine.camera.position.z = clamp(engine.camera.position.z, -PLAYER.ROOM_HALF, PLAYER.ROOM_HALF)
   engine.camera.position.y = 0
 
   puzzleManager.update(dt)
 
-  // Raycast for interactable highlight
   raycaster.setFromCamera(new THREE.Vector2(0, 0), engine.camera)
   const hits = raycaster.intersectObjects(interactableObjects, true)
 
-  if (hits.length > 0 && hits[0].distance < 4) {
+  if (hits.length > 0 && hits[0].distance < PLAYER.INTERACT_DISTANCE) {
     const obj = hits[0].object
     const name = obj.name || (obj.parent?.name ?? '')
     const handler = puzzleManager.getInteractableAt(name)
