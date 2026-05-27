@@ -1,4 +1,5 @@
 import type { PuzzleBase } from './PuzzleBase'
+import type { VerifyResult } from '../types'
 import { OBSERVATION_ANSWER } from './ObservationPuzzle'
 import { LOGIC_ANSWER } from './LogicPuzzle'
 
@@ -7,8 +8,11 @@ export const COMBINATION_ANSWER = `${OBSERVATION_ANSWER}${LOGIC_ANSWER}`
 export class CombinationPuzzle implements PuzzleBase {
   readonly id = 'combination' as const
 
-  verify(input: string): boolean {
-    return input.trim() === COMBINATION_ANSWER
+  verify(code: string): VerifyResult {
+    const v = code.trim()
+    if (v.length === 0) return { ok: false, reason: 'empty' }
+    if (v !== COMBINATION_ANSWER) return { ok: false, reason: 'wrong_value' }
+    return { ok: true, normalized: v }
   }
 
   getHint(): string {

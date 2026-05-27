@@ -5,17 +5,17 @@ describe('LogicPuzzle', () => {
   const puzzle = new LogicPuzzle()
 
   it('accepts the correct key', () => {
-    expect(puzzle.verify('63')).toBe(true)
+    expect(puzzle.verify('63').ok).toBe(true)
   })
 
   it('rejects incorrect keys', () => {
-    expect(puzzle.verify('47')).toBe(false)
-    expect(puzzle.verify('00')).toBe(false)
-    expect(puzzle.verify('')).toBe(false)
+    expect(puzzle.verify('47').ok).toBe(false)
+    expect(puzzle.verify('00').ok).toBe(false)
+    expect(puzzle.verify('').ok).toBe(false)
   })
 
   it('trims whitespace', () => {
-    expect(puzzle.verify(' 63 ')).toBe(true)
+    expect(puzzle.verify(' 63 ').ok).toBe(true)
   })
 
   it('getTrackDisplay() returns an array with header and track rows', () => {

@@ -1,4 +1,4 @@
-import { PUZZLE_ORDER, type PuzzleId, type PuzzleState, type GameStateData, type GamePhase } from '../types'
+import { PUZZLE_ORDER, type PuzzleId, type PuzzleState, type GameStateData, type GamePhase, type SolveResult } from '../types'
 
 const STORAGE_KEY = 'arcade-escape-state'
 const VALID_STATUSES = new Set(['locked', 'active', 'solved'])
@@ -6,6 +6,7 @@ const VALID_STATUSES = new Set(['locked', 'active', 'solved'])
 function isValidState(x: unknown): x is GameStateData {
   if (!x || typeof x !== 'object') return false
   const o = x as Record<string, unknown>
+  if ((o as GameStateData).schemaVersion !== 1) return false
   if (o.phase !== 'playing' && o.phase !== 'won') return false
   if (typeof o.startTime !== 'number') return false
   if (!o.puzzles || typeof o.puzzles !== 'object') return false
@@ -21,6 +22,7 @@ function isValidState(x: unknown): x is GameStateData {
 
 function makeInitialData(): GameStateData {
   return {
+    schemaVersion: 1,
     phase: 'playing',
     puzzles: {
       observation: { id: 'observation', status: 'active', code: null },
@@ -42,8 +44,14 @@ export class GameState {
     if (saved) {
       try {
         const parsed: unknown = JSON.parse(saved)
-        this.data = isValidState(parsed) ? parsed : makeInitialData()
+        if (isValidState(parsed)) {
+          this.data = parsed
+        } else {
+          console.warn('[GameState] persisted state failed validation; starting fresh')
+          this.data = makeInitialData()
+        }
       } catch {
+        console.warn('[GameState] persisted state failed validation; starting fresh')
         this.data = makeInitialData()
       }
     } else {
@@ -75,31 +83,33 @@ export class GameState {
     return this.data.puzzles[id].code
   }
 
-  /** Returns true if the puzzle was successfully solved (was active). */
-  solvePuzzle(id: PuzzleId, code: string): boolean {
+  solvePuzzle(id: PuzzleId, code: string): SolveResult {
     const puzzle = this.data.puzzles[id]
-    if (puzzle.status !== 'active') return false
+    if (puzzle.status === 'solved')  return { ok: false, reason: 'already_solved' }
+    if (puzzle.status !== 'active')  return { ok: false, reason: 'not_active' }
 
     puzzle.status = 'solved'
     puzzle.code = code
+    this.data.log.push({ seq: this.nextSeq(), ts: Date.now(), event: 'puzzle:solved', data: { id, code } })
 
-    this.data.log.push({ ts: Date.now(), event: 'puzzle:solved', data: { id, code } })
+    const order = PUZZLE_ORDER
+    const nextIdx = order.indexOf(id) + 1
+    const unlockedNext = nextIdx < order.length ? order[nextIdx] : null
+    if (unlockedNext) this.data.puzzles[unlockedNext].status = 'active'
 
-    const idx = PUZZLE_ORDER.indexOf(id)
-    if (idx !== -1 && idx + 1 < PUZZLE_ORDER.length) {
-      const nextId = PUZZLE_ORDER[idx + 1]
-      this.data.puzzles[nextId].status = 'active'
-    }
-
-    const allSolved = PUZZLE_ORDER.every(pid => this.data.puzzles[pid].status === 'solved')
-    if (allSolved) {
+    const wonGame = order.every(p => this.data.puzzles[p].status === 'solved')
+    if (wonGame) {
       this.data.phase = 'won'
       this.data.endTime = Date.now()
-      this.data.log.push({ ts: Date.now(), event: 'game:won' })
+      this.data.log.push({ seq: this.nextSeq(), ts: Date.now(), event: 'game:won' })
     }
 
     this.save()
-    return true
+    return { ok: true, unlockedNext, wonGame }
+  }
+
+  private nextSeq(): number {
+    return (this.data.log.at(-1)?.seq ?? 0) + 1
   }
 
   reset(): void {

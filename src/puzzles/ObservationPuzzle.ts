@@ -1,4 +1,5 @@
 import type { PuzzleBase } from './PuzzleBase'
+import type { VerifyResult } from '../types'
 
 // Four arcade cabinets around the room each display one digit.
 // Colour-coded: PINK (north, 5), CYAN (east, 3), YELLOW (south, 7), ORANGE (west, 4).
@@ -8,8 +9,11 @@ export const OBSERVATION_ANSWER = '5374' as const
 export class ObservationPuzzle implements PuzzleBase {
   readonly id = 'observation' as const
 
-  verify(input: string): boolean {
-    return input.trim() === OBSERVATION_ANSWER
+  verify(code: string): VerifyResult {
+    const v = code.trim()
+    if (v.length === 0) return { ok: false, reason: 'empty' }
+    if (v !== OBSERVATION_ANSWER) return { ok: false, reason: 'wrong_value' }
+    return { ok: true, normalized: v }
   }
 
   getHint(): string {

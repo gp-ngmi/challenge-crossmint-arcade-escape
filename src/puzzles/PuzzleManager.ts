@@ -106,28 +106,30 @@ export class PuzzleManager {
 
   private openObservation(): void {
     this.modal.showObservationPuzzle((code) => {
-      if (this.observation.verify(code)) {
-        this.gameState.solvePuzzle('observation', code)
+      const result = this.observation.verify(code)
+      if (result.ok) {
+        this.gameState.solvePuzzle('observation', result.normalized)
         this.modal.showSuccess('CODE ACCEPTED — CABINET SEQUENCE LOGGED')
-        this.bus.emit('puzzle:solved', { puzzleId: 'observation', code })
-        this.onCodeCollected?.('Cabinet Code (N→E→S→W)', code)
+        this.bus.emit('puzzle:solved', { puzzleId: 'observation', code: result.normalized })
+        this.onCodeCollected?.('Cabinet Code (N→E→S→W)', result.normalized)
       } else {
         this.modal.showError('WRONG SEQUENCE — CHECK THE CABINET MARQUEES')
-        this.bus.emit('puzzle:failed', { puzzleId: 'observation', attempt: code })
+        this.bus.emit('puzzle:failed', { puzzleId: 'observation', attempt: code, reason: result.reason })
       }
     })
   }
 
   private openLogic(): void {
     this.modal.showJukeboxPuzzle(this.logic.getTrackDisplay(), (code) => {
-      if (this.logic.verify(code)) {
-        this.gameState.solvePuzzle('logic', code)
+      const result = this.logic.verify(code)
+      if (result.ok) {
+        this.gameState.solvePuzzle('logic', result.normalized)
         this.modal.showSuccess('JUKEBOX KEY ACCEPTED — TRACK LOG VERIFIED')
-        this.bus.emit('puzzle:solved', { puzzleId: 'logic', code })
-        this.onCodeCollected?.('Jukebox Key', code)
+        this.bus.emit('puzzle:solved', { puzzleId: 'logic', code: result.normalized })
+        this.onCodeCollected?.('Jukebox Key', result.normalized)
       } else {
         this.modal.showError('INCORRECT KEY — RECOUNT FEATURED TRACK PLAYS')
-        this.bus.emit('puzzle:failed', { puzzleId: 'logic', attempt: code })
+        this.bus.emit('puzzle:failed', { puzzleId: 'logic', attempt: code, reason: result.reason })
       }
     })
   }
@@ -138,13 +140,14 @@ export class PuzzleManager {
         this.interaction.getStates(),
         (idx) => { this.interaction.toggle(idx); refresh() },
         () => {
-          if (this.interaction.verify()) {
-            this.gameState.solvePuzzle('interaction', 'EQ_CORRECT')
+          const result = this.interaction.verify()
+          if (result.ok) {
+            this.gameState.solvePuzzle('interaction', result.normalized)
             this.modal.showSuccess('EQ PRESET MATCHED — SYSTEM UNLOCKED')
-            this.bus.emit('puzzle:solved', { puzzleId: 'interaction', code: 'EQ_CORRECT' })
+            this.bus.emit('puzzle:solved', { puzzleId: 'interaction', code: result.normalized })
           } else {
             this.modal.showError('WRONG CONFIGURATION — CHECK THE EQ DIAGRAM')
-            this.bus.emit('puzzle:failed', { puzzleId: 'interaction', attempt: 'EQ_WRONG' })
+            this.bus.emit('puzzle:failed', { puzzleId: 'interaction', attempt: 'EQ_WRONG', reason: result.reason })
           }
         },
       )
@@ -154,15 +157,16 @@ export class PuzzleManager {
 
   private openCombination(): void {
     this.modal.showExitDoorPuzzle(this.combination.getHint(), (code) => {
-      if (this.combination.verify(code)) {
+      const result = this.combination.verify(code)
+      if (result.ok) {
         const elapsed = Date.now() - this.gameState.getStartTime()
-        this.gameState.solvePuzzle('combination', code)
+        this.gameState.solvePuzzle('combination', result.normalized)
         this.modal.showSuccess('MASTER CODE ACCEPTED — DOOR UNLOCKED')
-        this.bus.emit('puzzle:solved', { puzzleId: 'combination', code })
+        this.bus.emit('puzzle:solved', { puzzleId: 'combination', code: result.normalized })
         this.bus.emit('game:won', { elapsedMs: elapsed })
       } else {
         this.modal.showError('INVALID MASTER CODE — ACCESS DENIED')
-        this.bus.emit('puzzle:failed', { puzzleId: 'combination', attempt: code })
+        this.bus.emit('puzzle:failed', { puzzleId: 'combination', attempt: code, reason: result.reason })
       }
     })
   }

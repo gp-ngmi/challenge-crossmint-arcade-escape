@@ -1,4 +1,5 @@
 import type { PuzzleBase } from './PuzzleBase'
+import type { VerifyResult } from '../types'
 
 export interface Track {
   id: string
@@ -26,8 +27,11 @@ if (LOGIC_ANSWER.length !== 2) throw new Error(`LOGIC_ANSWER must be 2 digits, g
 export class LogicPuzzle implements PuzzleBase {
   readonly id = 'logic' as const
 
-  verify(input: string): boolean {
-    return input.trim() === LOGIC_ANSWER
+  verify(code: string): VerifyResult {
+    const v = code.trim()
+    if (v.length === 0) return { ok: false, reason: 'empty' }
+    if (v !== LOGIC_ANSWER) return { ok: false, reason: 'wrong_value' }
+    return { ok: true, normalized: v }
   }
 
   getHint(): string {

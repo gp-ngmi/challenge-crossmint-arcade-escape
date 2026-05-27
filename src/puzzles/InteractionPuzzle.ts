@@ -1,4 +1,5 @@
 import type { PuzzleBase } from './PuzzleBase'
+import type { VerifyResult } from '../types'
 
 // EQ panel on the west wall has 5 frequency-band switches.
 // A preset diagram on the panel shows the correct configuration:
@@ -16,8 +17,10 @@ export class InteractionPuzzle implements PuzzleBase {
     }
   }
 
-  verify(): boolean {
+  verify(): VerifyResult {
     return CORRECT_STATE.every((v, i) => v === this.switchStates[i])
+      ? { ok: true, normalized: 'EQ_CORRECT' }
+      : { ok: false, reason: 'wrong_value' }
   }
 
   getHint(): string {
